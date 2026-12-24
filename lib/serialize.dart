@@ -1,4 +1,4 @@
-/// Bitpacked binary serialization for Dart: the serialize wire format 2.0,
+/// Bitpacked binary serialization for Dart: the serialize wire format 2.1,
 /// byte-identical to the C, C++, C#, Go, Rust, JavaScript, Java and Elixir
 /// implementations. STANDARD.md is the authority on every byte.
 ///

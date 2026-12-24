@@ -1,6 +1,6 @@
 // TestDifferentialAgainstSerializeGo: the fuzz differential of the Dart port
 // against the family's Go port, github.com/mas-bandwidth/serialize.go/v2
-// v2.0.0 (pinned in go.mod), format 2.0.
+// v2.2.0 (pinned in go.mod), format 2.1.
 //
 // Dart has no native coverage-guided fuzzer, so this is the family's
 // differential pattern (serialize.lua, serialize.luau, serialize.nut): a Go
@@ -490,7 +490,7 @@ func (g *gen) leaf(kind string) step {
 		s.u = rawMin.Add(g.u128LE(rawRange))
 	case "int_relative":
 		s.prev = int32(g.pick64(0, math.MaxInt32-1))
-		buckets := [][2]int64{{1, 1}, {2, 6}, {7, 23}, {24, 280}, {281, 4377}, {4378, 69914}, {69915, math.MaxInt32}}
+		buckets := [][2]int64{{1, 1}, {2, 5}, {6, 21}, {22, 277}, {278, 4373}, {4374, 69909}, {69910, math.MaxInt32}}
 		bk := buckets[g.r.IntN(len(buckets))]
 		d := g.pick64(bk[0], bk[1])
 		if int64(s.prev)+d > math.MaxInt32 {

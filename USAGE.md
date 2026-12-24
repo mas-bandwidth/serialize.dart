@@ -483,7 +483,7 @@ every read, an end on a failed stream refuses with the first reason.
 `serializeIntRelative(previous, ref)` prices strictly increasing
 sequences — sequence numbers, ack chains. `current > previous` always, no
 wrapping. A difference of 1 costs a single bit; small differences ride
-payload tiers of 3/5/9/13/17 bits (5/8/13/18/23 bits total with flags);
+payload tiers of 2/4/8/12/16 bits (4/7/12/17/22 bits total with flags);
 past the ladder, six zero flags carry `current` itself as 32 raw bits.
 
 **The domain is 0 to 2^31 - 1 inclusive**, for both
@@ -494,7 +494,7 @@ then checks the result against the domain and against `previous` — in the
 one-bit tier, in each of the five bounded tiers, and in the absolute tier,
 whose 32 raw bits are read unsigned, so a group with its top bit set is
 outside the domain and refused (`value_out_of_range`). The absolute tier
-is canonical too: carrying a `current` no more than 69914 above
+is canonical too: carrying a `current` no more than 69909 above
 `previous`, which a bounded tier takes, it is a second encoding of the
 value and refused as `non_canonical`, after the domain rule. A refused
 read leaves your `Ref` untouched, and latches the stream.

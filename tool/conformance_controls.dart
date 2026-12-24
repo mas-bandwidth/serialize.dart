@@ -29,7 +29,8 @@
 // because deleting a rule means deleting all of it:
 //
 //  - the int_relative bounded tiers carry their payload's ranged int inline,
-//    so ranged-range and ranged-reconstruction delete the rule there too;
+//    so ranged-reconstruction deletes the rule there too (ranged-range has
+//    nothing to delete there: every payload pattern is in the tier);
 //  - the string reader carries its length field's ranged int inline, so
 //    ranged-range deletes the rule there too;
 //  - a fixed point field's degenerate read exists for 64-bit and 128-bit
@@ -111,11 +112,6 @@ const List<_Control> _controls = [
         _streams,
         '    if (unsignedValue > max - min) {',
         '    if (unsignedValue > max - min + 0xFFFFFFFF) {$_deleted',
-      ),
-      _Patch(
-        _streams,
-        '        if (offset > tierMax - tierMin) {',
-        '        if (offset > tierMax - tierMin + 0xFFFFFFFF) {$_deleted',
       ),
       _Patch(
         _streams,

@@ -236,9 +236,10 @@ bool _fixedPointParams128(int integerBits, int fractionBits, int min, int max) {
 
 // The relative-integer ladder tiers of serialize_int_relative_internal:
 // payload bounds per tier, after the tier's flag bit says the difference
-// fits. The final tier has no bounds — it transmits current as 32 raw bits.
-const List<int> _relativeTierMin = [2, 7, 24, 281, 4378];
-const List<int> _relativeTierMax = [6, 23, 280, 4377, 69914];
+// fits. Each tier holds exactly a power of two values, so every payload is a
+// difference in it. The final tier has no bounds — it transmits current as 32 raw bits.
+const List<int> _relativeTierMin = [2, 6, 22, 278, 4374];
+const List<int> _relativeTierMax = [5, 21, 277, 4373, 69909];
 
 /*
     UTF-8 well-formedness, one validator with two callers (STANDARD.md,
@@ -1630,9 +1631,6 @@ final class ReadStream implements BitStream {
           return _refuse(Refusal.pastEnd);
         }
         final offset = _reader.readBits(bits);
-        if (offset > tierMax - tierMin) {
-          return _refuse(Refusal.valueOutOfRange);
-        }
         final reconstructed = previous + tierMin + offset;
         // the domain and the order, as in every tier: the order holds by
         // construction while the payload decodes over its tier's minimum,

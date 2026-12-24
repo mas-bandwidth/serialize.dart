@@ -21,10 +21,13 @@ with the shared conformance corpus in [conformance/](conformance) and its
 negative controls in [conformance-controls/](conformance-controls); CI fails
 if any of them drifts from upstream.
 
-**Format version 2.0.** The wire carries only integers and bytes, and every
+**Format version 2.1.** The wire carries only integers and bytes, and every
 value has exactly one encoding: floats are finite, a packet ends at its
 `end`, and every refusal names its rule. Every finite value 1.1 carried keeps
-its exact bytes; `wstring` is gone. Release 2.0.0 is the first to carry it.
+its exact bytes; `wstring` is gone. Release 2.2.0 is the first to carry 2.1;
+releases 2.0.0 to 2.1.2 carry format 2.0. The two differ in
+`serializeIntRelative` alone, whose fields they misread, so both ends of a
+protocol that uses it upgrade together.
 
 If you would rather not write serialize functions by hand,
 [Schema](https://github.com/mas-bandwidth/schema) generates them for Dart
@@ -48,7 +51,7 @@ dependencies:
   serialize:
     git:
       url: https://github.com/mas-bandwidth/serialize.dart.git
-      ref: v2.1.2
+      ref: v2.2.0
 ```
 
 ```dart

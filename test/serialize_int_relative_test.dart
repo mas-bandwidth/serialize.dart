@@ -20,12 +20,12 @@ void run() {
     // (difference, expected bits): flags + payload per STANDARD.md's table
     const cases = [
       (1, 1), // '1'
-      (2, 2 + 3), (6, 2 + 3), // '01' + 3
-      (7, 3 + 5), (23, 3 + 5), // '001' + 5
-      (24, 4 + 9), (280, 4 + 9), // '0001' + 9
-      (281, 5 + 13), (2000, 5 + 13), (4377, 5 + 13), // '00001' + 13
-      (4378, 6 + 17), (69914, 6 + 17), // '000001' + 17
-      (69915, 6 + 32), (1000000, 6 + 32), // '000000' + 32 raw
+      (2, 2 + 2), (5, 2 + 2), // '01' + 2
+      (6, 3 + 4), (21, 3 + 4), // '001' + 4
+      (22, 4 + 8), (277, 4 + 8), // '0001' + 8
+      (278, 5 + 12), (2000, 5 + 12), (4373, 5 + 12), // '00001' + 12
+      (4374, 6 + 16), (69909, 6 + 16), // '000001' + 16
+      (69910, 6 + 32), (1000000, 6 + 32), // '000000' + 32 raw
     ];
     const previous = 100;
     for (final (difference, bits) in cases) {
@@ -54,6 +54,47 @@ void run() {
       measure.serializeIntRelative(previous, Ref<int>(current));
       expectEquals(measure.bitsProcessed, bits, 'measured ladder cost');
     }
+  });
+
+  test('serializeIntRelative: every difference costs exactly its tier', () {
+    // each bounded tier holds exactly a power of two values, so its payload
+    // wastes no bit (serialize.h test_int_relative_tiers). One value too many
+    // in any tier costs that tier a bit (format 2.0 did, in all five), and
+    // one too few moves its neighbour, so either goes red here
+    const tiers = [
+      (1, 1),
+      (5, 4),
+      (21, 7),
+      (277, 12),
+      (4373, 17),
+      (69909, 22),
+      (69910, 38),
+    ];
+    const previous = 1000;
+    var tier = 0;
+    var wrong = 0;
+    for (var difference = 1; difference <= 69910; difference++) {
+      if (difference > tiers[tier].$1) tier++;
+      final bits = tiers[tier].$2;
+      final current = previous + difference;
+      final writer = WriteStream(Uint8List(8));
+      if (!writer.serializeIntRelative(previous, Ref<int>(current))) wrong++;
+      writer.flush();
+      final measure = MeasureStream();
+      if (!measure.serializeIntRelative(previous, Ref<int>(current))) wrong++;
+      if (writer.bitsProcessed != bits || measure.bitsProcessed != bits) {
+        wrong++;
+      }
+      final reader = ReadStream(writer.data());
+      final read = Ref<int>(0);
+      if (!reader.serializeIntRelative(previous, read) ||
+          read.value != current ||
+          !reader.serializeEnd()) {
+        wrong++;
+      }
+    }
+    expectEquals(wrong, 0, 'differences off their tier');
+    expectEquals(tier, 6, 'every tier was reached');
   });
 
   test('serializeIntRelative: the final tier refuses current <= previous', () {
@@ -110,11 +151,11 @@ void run() {
     // in each one, so each must refuse with the holder untouched.
     final tiers = <String, List<int>>{
       'one-bit': [0x01],
-      'bounded-3': [0x02],
-      'bounded-5': [0x04],
-      'bounded-9': [0x08, 0x00],
-      'bounded-13': [0x10, 0x00, 0x00],
-      'bounded-17': [0x20, 0x00, 0x00],
+      'bounded-2': [0x02],
+      'bounded-4': [0x04],
+      'bounded-8': [0x08, 0x00],
+      'bounded-12': [0x10, 0x00, 0x00],
+      'bounded-16': [0x20, 0x00, 0x00],
     };
     for (final entry in tiers.entries) {
       final reader = ReadStream(Uint8List.fromList(entry.value));
@@ -171,7 +212,7 @@ void run() {
     // a difference the last bounded tier takes, carried in the absolute
     // tier, is a second encoding of the value: refused as non_canonical.
     // Format 1.1 accepted all of these
-    for (final difference in const [1, 2, 6, 7, 4378, 69913, 69914]) {
+    for (final difference in const [1, 2, 5, 6, 4374, 69908, 69909]) {
       final reader = ReadStream(absoluteTier(100 + difference));
       final read = Ref<int>(-1);
       expect(
@@ -182,10 +223,10 @@ void run() {
       expectEquals(read.value, -1, 'holder untouched');
     }
     // the first difference past the last tier is the absolute tier's own
-    final reader = ReadStream(absoluteTier(100 + 69915));
+    final reader = ReadStream(absoluteTier(100 + 69910));
     final read = Ref<int>(0);
-    expect(reader.serializeIntRelative(100, read), 'difference 69915');
-    expectEquals(read.value, 100 + 69915, 'comes back');
+    expect(reader.serializeIntRelative(100, read), 'difference 69910');
+    expectEquals(read.value, 100 + 69910, 'comes back');
   });
 
   test('serializeIntRelative: the domain comes before the canonical tier', () {

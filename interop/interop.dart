@@ -127,17 +127,17 @@ class RelativeVector {
 
 const List<RelativeVector> relativeVectors = [
   RelativeVector(0, 1),                       // one-bit
-  RelativeVector(0, 2),                       // bounded-3, both ends
-  RelativeVector(0, 6),
-  RelativeVector(0, 7),                       // bounded-5
-  RelativeVector(0, 23),
-  RelativeVector(0, 24),                      // bounded-9
-  RelativeVector(0, 280),
-  RelativeVector(0, 281),                     // bounded-13
-  RelativeVector(0, 4377),
-  RelativeVector(0, 4378),                    // bounded-17
-  RelativeVector(0, 69914),
-  RelativeVector(0, 69915),                   // absolute, at its smallest difference
+  RelativeVector(0, 2),                       // bounded-2, both ends
+  RelativeVector(0, 5),
+  RelativeVector(0, 6),                       // bounded-4
+  RelativeVector(0, 21),
+  RelativeVector(0, 22),                      // bounded-8
+  RelativeVector(0, 277),
+  RelativeVector(0, 278),                     // bounded-12
+  RelativeVector(0, 4373),
+  RelativeVector(0, 4374),                    // bounded-16
+  RelativeVector(0, 69909),
+  RelativeVector(0, 69910),                   // absolute, at its smallest difference
   RelativeVector(2147483646, 2147483647),     // one-bit, at the top of the domain
   RelativeVector(0, 2147483647),              // absolute, at the top of the domain
 ];
